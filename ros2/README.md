@@ -2,6 +2,9 @@
 
 This folder contains all required ROS 2 packages for using GELLO with a Franka FR3 robot.
 
+For FANUC CRX robots, see the separate [`gello_crx10ia` README](src/gello_crx10ia/README.md), or the
+[`gello_crx_sts3215` README](src/gello_crx_sts3215/README.md) for a leader arm with FEETECH STS3215 servos.
+
 ## Setup Environment
 
 ### Option 1: VS-Code Dev-Container (recommended)

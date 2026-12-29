@@ -14,6 +14,7 @@ For additional resources:
 ## Supported Robots
 - **I2RT YAM**
 - **Franka FR3** (ROS 2 implementation, please refer to the separate documenation in [`ros2/README.md`](ros2/README.md))
+- **FANUC CRX-5iA / 10iA / 10iA/L / 20iA/L** (ROS 2 implementation, see [`ros2/src/gello_crx10ia`](ros2/src/gello_crx10ia/README.md), or [`ros2/src/gello_crx_sts3215`](ros2/src/gello_crx_sts3215/README.md) for FEETECH STS3215 servos)
 - **Franka FER (Panda)**
 - **UR**
 - **xArm**
