@@ -1,0 +1,80 @@
+# Single-arm FANUC CRX-10iA (CRX/10-12A) GELLO teleoperation config
+# Compatible with: ros2 launch fanuc_forward_command fanuc_forward_command.launch.py robot_model:=crx10ia
+
+arm_name: "crx10ia"
+robot_model: "crx10ia"
+
+leader:
+  # Replace with stable /dev/serial/by-id/usb-FTDI_... path from `ls -la /dev/serial/by-id/`
+  port: "/dev/ttyUSB0"
+  baudrate: 1000000
+  auto_configure_baudrate: false
+  use_mock: false
+  publish_rate_hz: 100.0
+
+  # Motor IDs 1..6 (XL330-M288-T) + ID 7 (XL330-M077-T gripper)
+  joint_ids: [1, 2, 3, 4, 5, 6]
+  # Theoretical signs for our CRX-10iA GELLO CAD; verify with `ros2 run gello_crx10ia gello_calibrate`
+  joint_signs: [1, 1, 1, -1, 1, -1]
+  assembly_offsets_rad: [0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+
+  use_gripper: true
+  gripper_id: 7
+  gripper_open_rad: 0.0
+  gripper_closed_rad: 0.61
+
+  # Optional XL330 virtual spring/damper (keep false if using rubber bands on the gravity-comp pins)
+  enable_virtual_spring_damper: false
+  current_limit_ma: 600
+  torque_enable: [0, 0, 0, 0, 0, 0, 0]
+  kp_p: [0, 120, 80, 0, 0, 0, 0]
+  kp_i: [0, 0, 0, 0, 0, 0, 0]
+  kp_d: [40, 80, 80, 40, 30, 20, 0]
+  goal_position_rad: [0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+
+safety:
+  control_rate_hz: 100.0
+  filter_cutoff_hz: 5.0          # Lower (e.g. 3.0) if follower feels jittery, raise (7.0-8.0) if sluggish
+  velocity_scale: 0.25           # 0.25 -> max 30 deg/s (J1/J2), 45 deg/s (J3-J6)
+  max_joint_acc_rad_s2: 3.0
+
+  allow_sync_ramp: true
+  sync_velocity_rad_s: 0.15      # ~8.6 deg/s gentle ramp when engaging
+  sync_tolerance_rad: 0.02       # ~1.15 deg
+  max_engage_error_rad: 0.60     # ~34 deg max difference to allow sync
+
+  max_leader_jump_rad: 0.35      # ~20 deg single-tick glitch trips FAULT
+  leader_timeout_sec: 0.25
+  robot_state_timeout_sec: 0.50
+  enable_timeout_sec: 0.50
+
+  # Default soft limits = official CRX-10iA hard limits inset by 5 deg margin
+  limit_margin_deg: 5.0
+  # Optional explicit [min_deg, max_deg] overrides per joint:
+  # soft_limits_deg:
+  #   - [-185.0, 185.0]
+  #   - [-170.0, 170.0]
+  #   - [-65.0,  245.0]
+  #   - [-185.0, 185.0]
+  #   - [-170.0, 170.0]
+  #   - [-220.0, 220.0]
+
+follower:
+  namespace: ""
+  joint_prefix: ""
+  controller_type: "forward_position"
+  joint_states_topic: "/joint_states"
+  command_topic: "/forward_position_controller/commands"
+  robot_status_topic: "/fanuc_gpio_controller/robot_status"
+  monitor_robot_status: true
+
+gripper_bridge:
+  enabled: true
+  mode: "topic_position"         # "topic_position" (Float64) or "robotiq_action" (GripperCommand)
+  command_topic: "/gripper/target_position"
+  action_name: "/robotiq_gripper_controller/gripper_cmd"
+  open_position: 0.0
+  closed_position: 0.70          # Robotiq 2F-140 / 2F-85 stroke (adjust for your gripper)
+  max_effort: 40.0
+  deadband: 0.01
+  publish_rate_hz: 30.0
